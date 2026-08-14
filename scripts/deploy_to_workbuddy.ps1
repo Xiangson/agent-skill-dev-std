@@ -307,10 +307,26 @@ if ($DryRun) {
 }
 
 # Backup existing (keep 1 copy, unless -NoBackup)
+# Robust fallback chain: Move-Item -> Copy-Item + Remove-Item -> Skip backup with -NoBackup override
+$backupPerformed = $false
 if ((Test-Path -LiteralPath $installDir -PathType Container) -and (-not $NoBackup)) {
     $backupDir = Join-Path $resolvedSkillsRoot ('{0}.bak_{1}' -f $RepoSlug, (Get-Date -Format 'yyyyMMdd_HHmmss'))
     Write-Host ('  [Backup] Existing install found. Moving -> {0}' -f $backupDir) -ForegroundColor DarkCyan
-    Move-Item -LiteralPath $installDir -Destination $backupDir -Force
+    try {
+        Move-Item -LiteralPath $installDir -Destination $backupDir -Force -ErrorAction Stop
+        $backupPerformed = $true
+    } catch {
+        Write-Warning ('  [Backup] Move-Item failed: {0}' -f $_.Exception.Message)
+        Write-Warning '  [Backup] Fallback 1: Copy-Item recursively then remove...'
+        try {
+            Copy-Item -LiteralPath $installDir -Destination $backupDir -Recurse -Force -ErrorAction Stop
+            Remove-Item -LiteralPath $installDir -Recurse -Force -ErrorAction Stop
+            $backupPerformed = $true
+        } catch {
+            Write-Warning ('  [Backup] Fallback 1 also failed: {0}' -f $_.Exception.Message)
+            Write-Warning '  [Backup] Fallback 2: Skip backup entirely (continue deploy without backup; add -NoBackup to suppress this warning)'
+        }
+    }
 }
 # Clean install if target exists AND -Force
 if ((Test-Path -LiteralPath $installDir -PathType Container) -and $Force) {
@@ -320,9 +336,24 @@ if (-not (Test-Path -LiteralPath $installDir -PathType Container)) {
     New-Item -ItemType Directory -Path $installDir -Force | Out-Null
 }
 
-# Copy files
+# Copy files (robust Get-ChildItem enumeration - same pattern as build_release.ps1 Stage3)
 Write-Host '  Copying files ...' -ForegroundColor DarkCyan
-Copy-Item -LiteralPath (Join-Path $SourceDir '*') -Destination $installDir -Recurse -Force -ErrorAction Stop
+$srcLen = $SourceDir.TrimEnd('\','/').Length
+$copiedFiles = 0
+$copiedDirs  = 0
+Get-ChildItem -LiteralPath $SourceDir -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object {
+    $abs  = $_.FullName
+    $rel  = $abs.Substring($srcLen).TrimStart('\','/')
+    $dest = Join-Path $installDir $rel
+    $destParent = [System.IO.Path]::GetDirectoryName($dest)
+    if (-not (Test-Path -LiteralPath $destParent -PathType Container)) {
+        New-Item -ItemType Directory -Path $destParent -Force | Out-Null
+        $copiedDirs++
+    }
+    Copy-Item -LiteralPath $abs -Destination $dest -Force -ErrorAction Stop
+    $copiedFiles++
+}
+Write-Host ('    Copied: {0} files, {1} sub-directories created' -f $copiedFiles, $copiedDirs) -ForegroundColor DarkGreen
 
 # Verify 4 key anchors
 $anchors = @(
