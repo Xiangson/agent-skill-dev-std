@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "target": "ES2020",
+    "outDir": "out",
+    "lib": [
+      "ES2020"
+    ],
+    "sourceMap": true,
+    "rootDir": "src",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "declarationMap": true
+  },
+  "include": [
+    "src/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    ".vscode-test",
+    "out",
+    "dist"
+  ],
+  "__frozen": {
+    "status": "LOCKED",
+    "frozen_date": "2026-08-14",
+    "frozen_by": "YSir",
+    "notice": "本 tsconfig.json 已固化锁定。非经 YSir 显式授权，严禁修改编译目标、输出目录、严格模式等关键配置。"
+  }
+}

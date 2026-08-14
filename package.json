@@ -1,0 +1,140 @@
+{
+  "name": "agent-skill-dev-std",
+  "displayName": "Agent Skill Dev Standard",
+  "description": "Trae / Codex / WorkBuddy 平台 Agent 与 Skill 开发标准模板 - 固化锁定版，非许可不得修改",
+  "version": "0.0.1",
+  "publisher": "YSir",
+  "author": {
+    "name": "YSir",
+    "copyright": "Copyright (c) 2026 YSir. All rights reserved."
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other",
+    "Snippets",
+    "Programming Languages"
+  ],
+  "keywords": [
+    "trae",
+    "codex",
+    "workbuddy",
+    "agent",
+    "skill",
+    "ai",
+    "template",
+    "standard"
+  ],
+  "icon": "assets/icon.png",
+  "galleryBanner": {
+    "color": "#1e1e1e",
+    "theme": "dark"
+  },
+  "license": "AGPL-3.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Xiangson/agent-skill-dev-std"
+  },
+  "homepage": "https://github.com/Xiangson/agent-skill-dev-std#readme",
+  "bugs": {
+    "url": "https://github.com/Xiangson/agent-skill-dev-std/issues"
+  },
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onCommand:agent-skill-dev-std.helloWorld",
+    "onCommand:agent-skill-dev-std.createSkill",
+    "onCommand:agent-skill-dev-std.runSelfCheck",
+    "onCommand:agent-skill-dev-std.buildRelease",
+    "onCommand:agent-skill-dev-std.deployToWorkBuddy"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "agent-skill-dev-std.helloWorld",
+        "title": "Agent Skill Std: Hello World"
+      },
+      {
+        "command": "agent-skill-dev-std.createSkill",
+        "title": "Agent Skill Std: 从模板创建新 Skill"
+      },
+      {
+        "command": "agent-skill-dev-std.runSelfCheck",
+        "title": "Agent Skill Std: 运行发布链自检"
+      },
+      {
+        "command": "agent-skill-dev-std.buildRelease",
+        "title": "Agent Skill Std: 构建发布包 (ZIP + SHA256)"
+      },
+      {
+        "command": "agent-skill-dev-std.deployToWorkBuddy",
+        "title": "Agent Skill Std: 一键部署到本机 WorkBuddy（自动探测）",
+        "shortTitle": "Deploy to WorkBuddy",
+        "tooltip": "8 层路径自动探测真实 WorkBuddy 运行环境；未安装 WorkBuddy 时立即退出并提示。"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "agent-skill-dev-std.helloWorld",
+          "when": "true"
+        },
+        {
+          "command": "agent-skill-dev-std.createSkill",
+          "when": "true"
+        },
+        {
+          "command": "agent-skill-dev-std.runSelfCheck",
+          "when": "true"
+        },
+        {
+          "command": "agent-skill-dev-std.buildRelease",
+          "when": "true"
+        },
+        {
+          "command": "agent-skill-dev-std.deployToWorkBuddy",
+          "when": "true"
+        }
+      ]
+    },
+    "jsonValidation": [
+      {
+        "fileMatch": "*.skill.json",
+        "url": "./schemas/skill.schema.json"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js",
+    "build:release": "powershell -ExecutionPolicy Bypass -File ./scripts/build_release.ps1 -RepoSlug agent-skill-dev-std -Version 0.0.1",
+    "deploy:workbuddy": "powershell -ExecutionPolicy Bypass -File ./scripts/deploy_to_workbuddy.ps1 -RepoSlug agent-skill-dev-std -Version 0.0.1",
+    "deploy:workbuddy:dryrun": "powershell -ExecutionPolicy Bypass -File ./scripts/deploy_to_workbuddy.ps1 -RepoSlug agent-skill-dev-std -DryRun",
+    "check:self": "powershell -ExecutionPolicy Bypass -File ./check_env.ps1",
+    "check:full": "powershell -ExecutionPolicy Bypass -File ./scripts/self_check.ps1"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.80.0",
+    "@types/glob": "^8.1.0",
+    "@types/mocha": "^10.0.1",
+    "@types/node": "^20.2.5",
+    "@typescript-eslint/eslint-plugin": "^5.59.8",
+    "@typescript-eslint/parser": "^5.59.8",
+    "eslint": "^8.41.0",
+    "glob": "^8.1.0",
+    "mocha": "^10.2.0",
+    "typescript": "^5.1.3",
+    "@vscode/test-electron": "^2.3.2"
+  },
+  "dependencies": {},
+  "__frozen": {
+    "status": "LOCKED",
+    "frozen_date": "2026-08-14",
+    "frozen_by": "YSir",
+    "notice": "本 package.json 已固化锁定。非经 YSir 显式授权，严禁修改版本号、activationEvents、contributes 等关键字段。"
+  }
+}

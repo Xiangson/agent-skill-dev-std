@@ -1,0 +1,61 @@
+# =========================================
+# Agent Skill Dev Standard - .gitignore
+# 作者: YSir | 版本: 0.0.1 | 日期: 2026-08-14
+# 版权: Copyright (c) 2026 YSir. All rights reserved.
+# 许可: GNU AGPLv3
+# =========================================
+# 固化锁定: 本 .gitignore 纳入固化范围，
+# 非经显式授权不得删除 dist/ 与 node_modules/ 条目。
+
+# ---------- Node / VS Code 扩展 ----------
+node_modules/
+out/
+.vscode-test/
+*.vsix
+
+# ---------- Python 运行态 ----------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.venv/
+venv/
+ENV/
+env/
+
+# ---------- 发布产物（保留 ZIP 与 SHA256，排除中间 staging） ----------
+dist/_stage_*/
+dist/*.zip
+dist/*.sha256
+
+# ---------- 环境变量与密钥 ----------
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ---------- IDE 与系统 ----------
+.vscode/
+!.vscode/extensions.json
+!.vscode/launch.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ---------- 日志与临时 ----------
+logs/
+*.log
+*.tmp
+*.temp
+.trae/
+.cache/
+
+# ---------- 本地运行数据 ----------
+output/
+data/
+cache/

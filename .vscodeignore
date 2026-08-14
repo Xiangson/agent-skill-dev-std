@@ -1,0 +1,28 @@
+.vscode/**
+.vscode-test/**
+out/test/**
+.git/**
+.gitignore
+node_modules/**
+dist/**
+.venv/**
+__pycache__/**
+.env
+.env.local
+*.log
+*.tmp
+*.temp
+.trae/**
+.DS_Store
+Thumbs.db
+
+# 仅发布时使用的中间产物（非 VSIX 内容）
+_stage_*/**
+
+# 本地运行数据
+output/**
+data/**
+cache/**
+
+# 固化模板文件（保留在扩展资源中的除外）
+# templates/*.template.* 如不需要可排除

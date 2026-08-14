@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Skill JSON Definition Schema",
+  "description": "Agent Skill Dev Standard - Skill 描述 JSON 文件的最小 Schema 占位。v0.0.1 版本为占位骨架，后续版本将细化字段。",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Skill 标识名称（小写字母/数字/连字符）"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$",
+      "description": "SemVer 语义化版本号"
+    },
+    "author": {
+      "type": "string",
+      "const": "YSir",
+      "description": "版权持有人，固化为 YSir（派生 Skill 可追加 maintainer 字段，但本字段保持不变）"
+    },
+    "description": {
+      "type": "string"
+    },
+    "license": {
+      "type": "string",
+      "default": "AGPL-3.0"
+    },
+    "entry_scripts": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "required": ["name", "version", "author", "description"]
+}
