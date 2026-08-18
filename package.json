@@ -1,7 +1,7 @@
-{
+﻿{
   "name": "agent-skill-dev-std",
   "displayName": "Agent Skill Dev Standard",
-  "description": "Trae / Codex / WorkBuddy 平台 Agent 与 Skill 开发标准模板 - 固化锁定版，非许可不得修改",
+  "description": "Trae / Codex / WorkBuddy 平台 Agent 与 Skill 开发标准模板 - 固化锁定版。提供发布链全流程、文档分层、VS Code 扩展入口、离线部署安装包、安装运维文档。非经 YSir 显式授权，严禁修改本技能规范。",
   "version": "0.0.1",
   "publisher": "YSir",
   "author": {

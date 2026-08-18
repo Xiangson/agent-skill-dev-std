@@ -1,9 +1,9 @@
-# =========================================
+﻿# =========================================
 # scripts/verify_release.ps1
 # =========================================
 # Author: YSir
 # Version: 0.0.1
-# Date: 2026-08-14
+# Date: 2026-08-18
 # Copyright: Copyright (c) 2026 YSir. All rights reserved.
 # License: GNU AGPLv3
 # =========================================
@@ -38,7 +38,7 @@ param(
 Write-Host ''
 Write-Host '=============================================================' -ForegroundColor Blue
 Write-Host ' Agent Skill Dev Standard - SHA256 Verification' -ForegroundColor Blue
-Write-Host ' Author: YSir | Ver: 0.0.1 | Date: 2026-08-14' -ForegroundColor DarkBlue
+Write-Host ' Author: YSir | Ver: 0.0.1 | Date: 2026-08-18' -ForegroundColor DarkCyan
 Write-Host '=============================================================' -ForegroundColor Blue
 Write-Host ''
 

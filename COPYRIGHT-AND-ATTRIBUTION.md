@@ -1,10 +1,10 @@
+﻿> **作者**: YSir
+> **版本**: v0.0.1
+> **日期**: 2026-08-18
+> **版权**: Copyright (c) 2026 YSir. All rights reserved.
+> **许可**: GNU AGPLv3
 # 版权与署名归属说明（COPYRIGHT AND ATTRIBUTION）
 
-> **作者**: YSir
-> **版本**: 0.0.1
-> **日期**: 2026-08-14
-> **版权持有人**: YSir（永久固定）
-> **项目**: Agent Skill Dev Standard（agent-skill-dev-std）
 > **本文件与 SKILL.md / LICENSE.md / LICENSE.zh-CN.md 共同构成完整的版权声明**
 
 ---
@@ -52,10 +52,12 @@ Copyright (c) 2026 YSir. All rights reserved.
 
 本派生项目遵循同一许可证（AGPLv3），并在上述原始版权之上叠加当前版本的版权声明（如有）。
 
-当前维护者: {你的名字或团队名}
-当前版本: {你的版本号}
-当前日期: {YYYY-MM-DD}
+当前维护者: YSir (Xiangson)
+当前版本: v0.0.1
+当前日期: 2026-08-18
 ```
+
+> **模板提示**：派生项目请把以上三行替换为「{你的名字或团队名} / {你的版本号} / {YYYY-MM-DD}」；原作者、原版本、原日期四行保留不变，严禁删除。
 
 2. 在派生项目的 `SKILL.md` 顶部 YAML frontmatter 中**保留**原作者信息，并可追加「维护者」字段（例如：`maintainer: XXX`）。但原 `author: YSir` 不得删除或改写。
 

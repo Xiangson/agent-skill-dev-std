@@ -1,12 +1,10 @@
+﻿> **作者**: YSir
+> **版本**: v0.0.1
+> **日期**: 2026-08-18
+> **版权**: Copyright (c) 2026 YSir. All rights reserved.
+> **许可**: GNU AGPLv3
 # GNU Affero 通用公共许可证（AGPLv3）中文声明
 
-> **作者**: YSir
-> **版本**: 0.0.1
-> **日期**: 2026-08-14
-> **版权持有人**: YSir（固定，不随 GitHub Owner 变更）
-> **项目**: Agent Skill Dev Standard（agent-skill-dev-std）
-> **原文**: 见 [LICENSE.md](./LICENSE.md)（英文）
-> **官方中文全文**: https://www.gnu.org/licenses/agpl-3.0.zh-cn.html
 
 ---
 

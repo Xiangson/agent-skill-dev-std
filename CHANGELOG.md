@@ -1,12 +1,10 @@
-# Changelog
-
-> **作者**: YSir
+﻿> **作者**: YSir
 > **版本**: v0.0.1
-> **日期**: 2026-08-14
+> **日期**: 2026-08-18
 > **版权**: Copyright (c) 2026 YSir. All rights reserved.
 > **许可**: GNU AGPLv3
-> **格式规范**: Keep a Changelog 1.1.0 + 组织标准扩展
-> **排序规则**: 最新版本在最上方
+# Changelog
+
 
 ---
 

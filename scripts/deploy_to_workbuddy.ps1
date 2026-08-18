@@ -1,10 +1,11 @@
-# =========================================================
+﻿# =========================================================
 # deploy_to_workbuddy.ps1
 # =========================================================
 # Author: YSir
 # Version: 0.0.1
-# Date: 2026-08-14
-# Copyright: Copyright (c) 2026 YSir
+# Date: 2026-08-18
+# Copyright: Copyright (c) 2026 YSir. All rights reserved.
+# License: GNU AGPLv3
 # Purpose:
 #   Auto-detect the REAL WorkBuddy runtime root on this machine
 #   (NOT a hardcoded guess like D:\WorkBuddy\skills).
@@ -50,7 +51,7 @@ $ErrorActionPreference = 'Stop'
 
 Write-Host '=============================================================' -ForegroundColor Cyan
 Write-Host ' Agent Skill Dev Standard - Deploy to REAL WorkBuddy Runtime' -ForegroundColor Cyan
-Write-Host ' Author: YSir | Ver: 0.0.1 | Date: 2026-08-14' -ForegroundColor DarkGray
+Write-Host ' Author: YSir | Ver: 0.0.1 | Date: 2026-08-18' -ForegroundColor DarkCyan
 Write-Host '=============================================================' -ForegroundColor Cyan
 Write-Host ('  RepoSlug   : {0}' -f $RepoSlug) -ForegroundColor DarkCyan
 Write-Host ('  DryRun     : {0}' -f $DryRun.IsPresent) -ForegroundColor DarkCyan

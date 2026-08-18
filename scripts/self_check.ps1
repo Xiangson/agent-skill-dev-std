@@ -1,17 +1,17 @@
-# =========================================
+﻿# =========================================
 # scripts/self_check.ps1
 # =========================================
 # Author: YSir
 # Version: 0.0.1
-# Date: 2026-08-14
+# Date: 2026-08-18
 # Copyright: Copyright (c) 2026 YSir. All rights reserved.
 # License: GNU AGPLv3
 # =========================================
 # Purpose:
-#   Strict-mode full release-chain gate (37 checks).
-#   Covers: Env (5) + Files (15) + Meta (6) + Docs (5) +
-#           Script headers (4) + Python (2).
-#   MUST reach 37/37 PASS before any release.
+#   Strict-mode full release-chain gate (45 checks).
+#   Covers: Env (5) + Files (17) + Meta (9) + Docs (5) +
+#           Script headers (7) + Python (2).
+#   MUST reach 45/45 PASS before any release.
 #
 # Usage:
 #   .\scripts\self_check.ps1
@@ -19,11 +19,11 @@
 #   .\scripts\self_check.ps1 -SkipBuild
 #
 # Exit codes:
-#   0 = 37/37 PASS
+#   0 = 45/45 PASS
 #   1 = at least 1 FAIL
 #
 # Frozen notice:
-#   Header metadata, target check count (37), group counts,
+#   Header metadata, target check count (45), group counts,
 #   and exit code conventions are FROZEN. DO NOT reduce check
 #   count or relax any FAIL -> PASS criteria.
 # =========================================
@@ -44,6 +44,14 @@ if (-not (Test-Path -LiteralPath $POLICY_PATH)) {
     throw ('[FATAL] policy file missing: {0}' -f $POLICY_PATH)
 }
 $POLICY = Import-PowerShellDataFile -LiteralPath $POLICY_PATH
+
+# SSOT project metadata (single source of truth for all meta checks)
+$SSOT_PATH = Join-Path $SCRIPT_DIR 'project-meta.psd1'
+$SSOT_OK = Test-Path -LiteralPath $SSOT_PATH
+$SSOT_META = $null
+if ($SSOT_OK) {
+    try { $SSOT_META = Import-PowerShellDataFile -LiteralPath $SSOT_PATH } catch { $SSOT_META = $null }
+}
 
 $script:TOTAL = 0
 $script:PASS  = 0
@@ -108,11 +116,12 @@ function Test-FileHeaderMeta {
 
 Write-Host ''
 Write-Host '=============================================================' -ForegroundColor Magenta
-Write-Host ' Agent Skill Dev Standard - Strict Self-Check (39 gate)' -ForegroundColor Magenta
-Write-Host ' Author: YSir | Ver: 0.0.1 | Date: 2026-08-14' -ForegroundColor DarkMagenta
+Write-Host ' Agent Skill Dev Standard - Strict Self-Check (45 gates)' -ForegroundColor Magenta
+Write-Host (' Author: {0} | Ver: {1} | Date: {2}' -f $(if($SSOT_META){$SSOT_META.Legal.author}else{'YSir'}), $(if($SSOT_META){$SSOT_META.Version.semantic}else{'0.0.1'}), $(if($SSOT_META){$SSOT_META.Version.date}else{'2026-08-14'})) -ForegroundColor DarkMagenta
 Write-Host '=============================================================' -ForegroundColor Magenta
 Write-Host ('  Repo root : {0}' -f $REPO_ROOT)
 Write-Host ('  Policy    : {0}' -f $POLICY_PATH)
+Write-Host ('  SSOT      : {0}' -f $(if($SSOT_META){('LOADED scripts/project-meta.psd1 (strict {0} targets)' -f $SSOT_META.Targets.Count)}else{'MISSING - required for STRICT 45 gates'})) -ForegroundColor $(if($SSOT_META){'DarkCyan'}else{'Yellow'})
 Write-Host ('  SkipBuild : {0}' -f $SkipBuild)
 Write-Host ''
 
@@ -160,9 +169,9 @@ try {
 Write-Host ''
 
 # =========================================================
-# Group 2: Key file existence (FILE-*) -> 16 items
+# Group 2: Key file existence (FILE-*) -> 17 items
 # =========================================================
-Write-Host '[Group 2] Key file existence (16 items)' -ForegroundColor Yellow
+Write-Host '[Group 2] Key file existence (17 items)' -ForegroundColor Yellow
 
 $FILE_LIST = [System.Collections.Generic.List[string]]::new()
 $fileArr = @(
@@ -181,6 +190,7 @@ $fileArr = @(
     (Join-Path 'scripts' 'verify_release.ps1'),
     (Join-Path 'scripts' 'deploy_to_workbuddy.ps1'),
     (Join-Path 'scripts' 'generate_skill_public.py'),
+    (Join-Path 'scripts' 'project-meta.psd1'),
     (Join-Path 'docs' 'diagrams.md')
 )
 foreach ($f in $fileArr) { $FILE_LIST.Add($f) }
@@ -197,9 +207,9 @@ for ($i = 0; $i -lt $FILE_LIST.Count; $i++) {
 Write-Host ''
 
 # =========================================================
-# Group 3: Metadata consistency (META-*) -> 6 items
+# Group 3: Metadata consistency (META-*) -> 9 items
 # =========================================================
-Write-Host '[Group 3] Metadata consistency (SKILL vs package vs changelog) = 6 items' -ForegroundColor Yellow
+Write-Host '[Group 3] Metadata consistency (SKILL vs package vs SSOT cross-check) = 9 items' -ForegroundColor Yellow
 
 try {
     $skillRaw = Get-Content -LiteralPath (Join-Path $REPO_ROOT 'SKILL.md') -Raw -Encoding UTF8
@@ -275,6 +285,36 @@ if (Test-Path -LiteralPath $cpPath) {
     $cpDetail = 'COPYRIGHT file missing'
 }
 Write-CheckResult -Id 'META-6' -Title 'COPYRIGHT-AND-ATTRIBUTION.md contains YSir' -Ok $cpOk -Detail $cpDetail
+
+# META-7 SSOT project-meta.psd1 exists AND Import-PowerShellDataFile OK
+Write-CheckResult -Id 'META-7' -Title 'SSOT project-meta.psd1 exists + parseable' -Ok $([bool]$SSOT_META) `
+    -Detail $(if ($SSOT_META) { ('Version={0} ({1}), Targets={2}, gateCount={3}' -f $SSOT_META.Version.semantic,$SSOT_META.Version.date,$SSOT_META.Targets.Count,$SSOT_META.Strict.gateCount) } else { 'FAIL: SSOT missing or unparseable' })
+
+# META-8 / META-9: run verify-project-meta.ps1 AsSelfCheckGroup
+$verifyResult = $null
+$verifyOk = $false
+$meta8Ok = $false; $meta8Detail = ''
+$meta9Ok = $false; $meta9Detail = ''
+try {
+    $verifyScript = Join-Path $SCRIPT_DIR 'verify-project-meta.ps1'
+    if (Test-Path -LiteralPath $verifyScript) {
+        $verifyResult = & $verifyScript -AsSelfCheckGroup -ErrorAction Stop
+        if ($verifyResult -and $verifyResult.Items) {
+            foreach ($it in $verifyResult.Items) {
+                if ($it.Id -eq 'META-8') { $meta8Ok = [bool]$it.Ok; $meta8Detail = $it.Detail }
+                if ($it.Id -eq 'META-9') { $meta9Ok = [bool]$it.Ok; $meta9Detail = $it.Detail }
+            }
+            $verifyOk = ($meta8Ok -and $meta9Ok)
+        }
+    } else { $meta8Detail='verify-project-meta.ps1 MISSING'; $meta9Detail='verify-project-meta.ps1 MISSING' }
+} catch {
+    $meta8Detail = ('exception: {0}' -f $_.Exception.Message)
+    $meta9Detail = ('exception: {0}' -f $_.Exception.Message)
+}
+$meta8Count = if($SSOT_META){$SSOT_META.Targets.Count}else{26}
+Write-CheckResult -Id 'META-8' -Title ('SSOT {0} Targets ALL header injection matches' -f $meta8Count) -Ok $meta8Ok -Detail $(if($meta8Detail){$meta8Detail}else{('{0}/{0} PASS' -f $meta8Count)})
+Write-CheckResult -Id 'META-9' -Title 'SSOT <-> SKILL.md <-> package <-> FROZEN_META cross-check' -Ok $meta9Ok -Detail $(if($meta9Detail){$meta9Detail}else{'SSOT consistent'})
+
 Write-Host ''
 
 # =========================================================
@@ -315,11 +355,20 @@ for ($i = 0; $i -lt $DOC_NAV.Count; $i++) {
 Write-Host ''
 
 # =========================================================
-# Group 5: Entry script header metadata (SCRIPT-*) -> 5 items
+# Group 5: Entry script header metadata (SCRIPT-*) -> 7 items
 # =========================================================
-Write-Host '[Group 5] Entry script header meta completeness (5 items)' -ForegroundColor Yellow
+Write-Host '[Group 5] Entry script header meta completeness (7 items)' -ForegroundColor Yellow
 
-$REQUIRED_META = @('Author: YSir', 'Version: 0.0.1', 'Date: 2026-08-14', 'Copyright: Copyright (c) 2026 YSir')
+if ($SSOT_META) {
+    $REQUIRED_META = @(
+        ('Author: '    + $SSOT_META.Legal.author),
+        ('Version: '   + $SSOT_META.Version.semantic),
+        ('Date: '      + $SSOT_META.Version.date),
+        ('Copyright: ' + $SSOT_META.Legal.copyrightText)
+    )
+} else {
+    $REQUIRED_META = @('Author: YSir', 'Version: 0.0.1', 'Date: 2026-08-14', 'Copyright: Copyright (c) 2026 YSir. All rights reserved.')
+}
 $SCRIPT_CHECKS = $POLICY.EntryScripts
 for ($i = 0; $i -lt $SCRIPT_CHECKS.Count; $i++) {
     $rel = $SCRIPT_CHECKS[$i]
@@ -334,7 +383,16 @@ Write-Host ''
 # =========================================================
 Write-Host '[Group 6] Key Python generator header integrity (2 items)' -ForegroundColor Yellow
 
-$PY_REQUIRED = @('Author: YSir', 'Version: 0.0.1', 'Date: 2026-08-14', 'Copyright: Copyright (c) 2026 YSir')
+if ($SSOT_META) {
+    $PY_REQUIRED = @(
+        ('Author: '    + $SSOT_META.Legal.author),
+        ('Version: '   + $SSOT_META.Version.semantic),
+        ('Date: '      + $SSOT_META.Version.date),
+        ('Copyright: ' + $SSOT_META.Legal.copyrightText)
+    )
+} else {
+    $PY_REQUIRED = @('Author: YSir', 'Version: 0.0.1', 'Date: 2026-08-14', 'Copyright: Copyright (c) 2026 YSir. All rights reserved.')
+}
 for ($i = 0; $i -lt $POLICY.PythonKeyScripts.Count; $i++) {
     $rel = $POLICY.PythonKeyScripts[$i]
     $id = 'PY-{0:D2}' -f ($i + 1)
@@ -366,8 +424,8 @@ Write-Host '=============================================================' -Fore
 Write-Host ('  SELF_CHECK total: TOTAL={0} | PASS={1} | FAIL={2}' -f $TOTAL, $PASS, $FAIL) -ForegroundColor Magenta
 Write-Host '=============================================================' -ForegroundColor Magenta
 
-if ($TOTAL -ne 39) {
-    Write-Warning ('Check count != 39 (actual={0}). Possible unauthorized modification.' -f $TOTAL)
+if ($TOTAL -ne 45) {
+    Write-Warning ('Check count != 45 (actual={0}). Possible unauthorized modification.' -f $TOTAL)
 }
 
 if ($FAIL -gt 0) {

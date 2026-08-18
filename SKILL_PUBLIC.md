@@ -1,12 +1,12 @@
----
+﻿---
 name: Agent Skill Dev Standard
 description: Trae / Codex / WorkBuddy 平台 Agent 与 Skill 开发标准模板 - 固化锁定版。提供发布链全流程、文档分层、VS Code 扩展入口、离线部署安装包、安装运维文档。非经 YSir 显式授权，严禁修改本技能规范。
 version: 0.0.1
 frozen: true
-frozen_date: 2026-08-14
+frozen_date: 2026-08-18
 frozen_by: YSir
 author: YSir
-date: 2026-08-14
+date: 2026-08-18
 copyright: Copyright (c) 2026 YSir. All rights reserved.
 license: GNU AGPLv3
 repo_slug: agent-skill-dev-std
@@ -26,8 +26,9 @@ deployment_method: ZIP_IMPORT
 workbuddy_skill_root: auto-detect
 main_tag: skill/agent-skill-dev-std/v0.0.1
 diagram_profile: Standard
-# allowed-tools: (已在公开版中剥离 — 如需要完整工具列表，请联系版权持有人获取授权版 SKILL.md)
+allowed-tools: general_purpose_task,search,Skill,SearchCodebase,Glob,LS,Grep,Read,WebSearch,WebFetch,RunCommand,CheckCommandStatus,StopCommand,GetDiagnostics,DeleteFile,Edit,Write,TodoWrite,AskUserQuestion,NotifyUser,OpenPreview,get_goal,create_goal,update_goal,supabase_get_project,supabase_get_tables,supabase_apply_migration,stripe_get_config,get_llm_config,deploy_to_remote,run_mcp
 ---
+
 
 ---
 
@@ -313,8 +314,8 @@ npx vsce package
 
 ## ℹ️ 关于本文档（公开版 / Public Edition）
 
-- **生成时间**: 2026-08-14 10:39:27
-- **源文件版本**: v0.0.1
+- **生成时间**: 2026-08-18 18:49:09
+- **源文件版本**: vunknown
 - **生成器版本**: v0.0.1
 - **生成器作者**: YSir
 - **版权声明**: Copyright (c) 2026 YSir. All rights reserved.

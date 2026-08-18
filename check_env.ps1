@@ -1,9 +1,9 @@
-# =========================================
+﻿# =========================================
 # check_env.ps1
 # =========================================
 # Author: YSir
 # Version: 0.0.1
-# Date: 2026-08-14
+# Date: 2026-08-18
 # Copyright: Copyright (c) 2026 YSir. All rights reserved.
 # License: GNU AGPLv3
 # =========================================
@@ -100,7 +100,7 @@ function Write-CheckResult {
 Write-Host ''
 Write-Host '=========================================' -ForegroundColor Cyan
 Write-Host ' Agent Skill Dev Standard - Env Check' -ForegroundColor Cyan
-Write-Host ' Author: YSir | Ver: 0.0.1 | Date: 2026-08-14' -ForegroundColor DarkCyan
+Write-Host ' Author: YSir | Ver: 0.0.1 | Date: 2026-08-18' -ForegroundColor DarkCyan
 Write-Host '=========================================' -ForegroundColor Cyan
 Write-Host ('  StrictMode : {0}' -f $StrictMode)
 Write-Host ('  WorkingDir : {0}' -f $SCRIPT_ROOT)

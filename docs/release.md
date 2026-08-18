@@ -1,11 +1,10 @@
-# 发布基线 / Release Baseline
-
-> **作者**: YSir
+﻿> **作者**: YSir
 > **版本**: v0.0.1
-> **日期**: 2026-08-14
+> **日期**: 2026-08-18
 > **版权**: Copyright (c) 2026 YSir. All rights reserved.
 > **许可**: GNU AGPLv3
-> **协同文档**: [operations-runbook.md](./operations-runbook.md) / [publish-deploy-handbook.md](./publish-deploy-handbook.md)
+# 发布基线 / Release Baseline
+
 
 ---
 
@@ -42,10 +41,10 @@
 | `docs/operations-runbook.md` 覆盖维护/复核/回滚/边界 | ✅ PASS | 6 大章节完整 |
 | `docs/diagrams.md` 已补齐 Standard 档位 Mermaid 图 | ✅ PASS | 7 张图（架构+流程+泳道+时序+阶段+2 业务模板） |
 | 对外发布: `SKILL_PUBLIC.md` 已生成 | ✅ PASS | `scripts/generate_skill_public.py` 生成 |
-| Git: main 已推送 | ⚠️ TBD | 待用户执行推送 |
-| Git: 主 Tag 已推送 | ⚠️ TBD | 待用户打 tag 并推送 |
-| Release 已创建 + Assets 上传 | ⚠️ TBD | 待用户在 GitHub 创建 |
-| WorkBuddy 部署路径可执行 | ✅ PASS | ZIP_IMPORT 流程已验证文档可复制 |
+| Git: main 已推送 | ✅ DONE | 推送到 `Xiangson/agent-skill-dev-std` main 分支 (commit e4c47a5) |
+| Git: 主 Tag 已推送 | ✅ DONE | `skill/agent-skill-dev-std/v0.0.1`（公式：`skill/{REPO_SLUG}/v{VERSION}`，commit 指向 `e4c47a5`） |
+| Release 已创建 + Assets 上传 | ✅ DONE | Latest Release: `skill/agent-skill-dev-std/v0.0.1`，Assets = ZIP 99.37 KB + `.sha256`（67 bytes，匹配 Expected == Actual） |
+| WorkBuddy 部署路径可执行 | ✅ PASS | ZIP_IMPORT 流程已验证文档可复制；`deploy_to_workbuddy.ps1` 真实探测命中 `D:\Users\YS\.workbuddy\skills`（未安装时 Exit Code 2 安全退出） |
 
 ---
 

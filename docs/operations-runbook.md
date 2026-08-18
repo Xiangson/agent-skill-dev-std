@@ -1,12 +1,10 @@
-# 运维 Runbook / Operations Runbook
-
-> **作者**: YSir
+﻿> **作者**: YSir
 > **版本**: v0.0.1
-> **日期**: 2026-08-14
+> **日期**: 2026-08-18
 > **版权**: Copyright (c) 2026 YSir. All rights reserved.
 > **许可**: GNU AGPLv3
-> **适用人群**: Skill 维护者、发布负责人、WorkBuddy 系统管理员
-> **协同文档**: [release.md](./release.md) / [publish-deploy-handbook.md](./publish-deploy-handbook.md)
+# 运维 Runbook / Operations Runbook
+
 
 ---
 

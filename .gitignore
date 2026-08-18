@@ -1,10 +1,4 @@
-# =========================================
-# Agent Skill Dev Standard - .gitignore
-# 作者: YSir | 版本: 0.0.1 | 日期: 2026-08-14
-# 版权: Copyright (c) 2026 YSir. All rights reserved.
-# 许可: GNU AGPLv3
-# =========================================
-# 固化锁定: 本 .gitignore 纳入固化范围，
+﻿# 作者: YSir | 版本: 0.0.1 | 日期: 2026-08-18 | 版权: Copyright (c) 2026 YSir# 固化锁定: 本 .gitignore 纳入固化范围，
 # 非经显式授权不得删除 dist/ 与 node_modules/ 条目。
 
 # ---------- Node / VS Code 扩展 ----------

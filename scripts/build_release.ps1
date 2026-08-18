@@ -1,9 +1,9 @@
-# =========================================
+﻿# =========================================
 # scripts/build_release.ps1
 # =========================================
 # Author: YSir
 # Version: 0.0.1
-# Date: 2026-08-14
+# Date: 2026-08-18
 # Copyright: Copyright (c) 2026 YSir. All rights reserved.
 # License: GNU AGPLv3
 # =========================================
@@ -62,7 +62,7 @@ $POLICY = Import-PowerShellDataFile -LiteralPath $POLICY_PATH
 Write-Host ''
 Write-Host '=============================================================' -ForegroundColor Yellow
 Write-Host ' Agent Skill Dev Standard - Build Release (ZIP + SHA256)' -ForegroundColor Yellow
-Write-Host ' Author: YSir | Ver: 0.0.1 | Date: 2026-08-14' -ForegroundColor DarkYellow
+Write-Host ' Author: YSir | Ver: 0.0.1 | Date: 2026-08-18' -ForegroundColor DarkCyan
 Write-Host '=============================================================' -ForegroundColor Yellow
 Write-Host ('  RepoSlug : {0}' -f $RepoSlug)
 Write-Host ('  Version  : {0}' -f $Version)

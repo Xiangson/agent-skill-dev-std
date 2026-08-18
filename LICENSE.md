@@ -1,3 +1,8 @@
+﻿> **作者**: YSir
+> **版本**: v0.0.1
+> **日期**: 2026-08-18
+> **版权**: Copyright (c) 2026 YSir. All rights reserved.
+> **许可**: GNU AGPLv3
 GNU AFFERO GENERAL PUBLIC LICENSE
 Version 3, 19 November 2007
 

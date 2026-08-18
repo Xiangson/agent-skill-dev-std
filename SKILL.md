@@ -1,12 +1,12 @@
----
+﻿---
 name: Agent Skill Dev Standard
 description: Trae / Codex / WorkBuddy 平台 Agent 与 Skill 开发标准模板 - 固化锁定版。提供发布链全流程、文档分层、VS Code 扩展入口、离线部署安装包、安装运维文档。非经 YSir 显式授权，严禁修改本技能规范。
 version: 0.0.1
 frozen: true
-frozen_date: 2026-08-14
+frozen_date: 2026-08-18
 frozen_by: YSir
 author: YSir
-date: 2026-08-14
+date: 2026-08-18
 copyright: Copyright (c) 2026 YSir. All rights reserved.
 license: GNU AGPLv3
 repo_slug: agent-skill-dev-std
@@ -31,7 +31,7 @@ allowed-tools: general_purpose_task,search,Skill,SearchCodebase,Glob,LS,Grep,Rea
 
 # ⛔ 固化锁定声明 | FROZEN SKILL — DO NOT MODIFY
 
-**版本**: v0.0.1 | **固化日期**: 2026-08-14 | **固化人**: YSir
+**版本**: v0.0.1 | **固化日期**: 2026-08-18 | **固化人**: YSir
 
 本技能已由用户明确指令固化。**未经用户显式授权，严禁对本文本（包括但不限于以上 frontmatter 元数据和以下全部正文内容）进行任何形式的修改**，包括：
 - 增删、重写、合并或拆分任何章节、段落、句子、表格、代码块

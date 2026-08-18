@@ -1,11 +1,10 @@
+﻿> **作者**: YSir
+> **版本**: v0.0.1
+> **日期**: 2026-08-18
+> **版权**: Copyright (c) 2026 YSir. All rights reserved.
+> **许可**: GNU AGPLv3
 # 内部使用注意事项（Internal Use Notice）
 
-> **作者**: YSir
-> **版本**: 0.0.1
-> **日期**: 2026-08-14
-> **版权**: Copyright (c) 2026 YSir. All rights reserved.
-> **适用范围**: 本团队 / 本组织 内部使用本项目或其派生 Skill 时的强制注意事项
-> **外部文件协同**: [LICENSE.zh-CN.md](./LICENSE.zh-CN.md) / [COPYRIGHT-AND-ATTRIBUTION.md](./COPYRIGHT-AND-ATTRIBUTION.md)
 
 ---
 

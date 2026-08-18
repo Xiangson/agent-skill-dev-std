@@ -1,9 +1,9 @@
-/**
+﻿/**
  * Agent Skill Dev Standard - VS Code 扩展入口
  * =====================================================
  * 作者: YSir
  * 版本: 0.0.1
- * 日期: 2026-08-14
+ * 日期: 2026-08-18
  * 版权: Copyright (c) 2026 YSir. All rights reserved.
  * 许可: GNU AGPLv3
  * =====================================================
@@ -30,7 +30,7 @@ const FROZEN_META = Object.freeze({
   extensionId: 'agent-skill-dev-std',
   version: '0.0.1',
   author: 'YSir',
-  frozenDate: '2026-08-14',
+  frozenDate: '2026-08-18',
   copyright: 'Copyright (c) 2026 YSir. All rights reserved.',
   repoSlug: 'agent-skill-dev-std',
   minVscodeVersion: '1.80.0'
