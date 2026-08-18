@@ -68,14 +68,11 @@
         'scripts\self_check.ps1',
         'scripts\build_release.ps1',
         'scripts\verify_release.ps1',
-        'scripts\deploy_to_workbuddy.ps1',
-        'scripts\apply-project-meta.ps1',
-        'scripts\verify-project-meta.ps1'
+        'scripts\deploy_to_workbuddy.ps1'
     )
 
-    # ---------- SSOT project metadata PSD1 (new; keep with scripts) ----------
+    # ---------- RequiredKeyFiles: reserved for future non-script key files (EMPTY after SSOT moved to project-meta-standardizer global skill) ----------
     RequiredKeyFiles = @(
-        'scripts\project-meta.psd1'
     )
 
     # ---------- Key Python generator scripts (self_check gate) ----------

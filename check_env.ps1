@@ -1,4 +1,4 @@
-﻿# =========================================
+# =========================================
 # check_env.ps1
 # =========================================
 # Author: YSir
@@ -30,7 +30,9 @@
 
 [CmdletBinding()]
 param(
-    [switch]$StrictMode = $true
+    [switch]$StrictMode = $true,
+    [switch]$InvokeMetaSkillWhatIf = $false,
+    [switch]$InvokeDocsSkillSync = $false
 )
 
 # ---------- 0. Constants ----------
@@ -232,6 +234,225 @@ try {
 } catch {
     Write-CheckResult -Id 'S-3' -Title 'dist/ directory is writable' -Ok $false `
         -Detail ('Exception: {0}' -f $_.Exception.Message)
+}
+
+Write-Host ''
+
+# ---------- Group 4: project-meta-standardizer skill availability & suggestion ----------
+Write-Host '[Group 4] project-meta-standardizer skill detection & suggestion' -ForegroundColor Yellow
+
+$SKILL_NAME      = 'project-meta-standardizer'
+$GLOBAL_SKILL    = Join-Path $env:USERPROFILE (Join-Path '.trae' (Join-Path 'skills' $SKILL_NAME))
+$GLOBAL_APPLY    = Join-Path $GLOBAL_SKILL (Join-Path 'scripts' 'apply-project-meta.ps1')
+$GLOBAL_VERIFY   = Join-Path $GLOBAL_SKILL (Join-Path 'scripts' 'verify-project-meta.ps1')
+$GLOBAL_TEMPLATE = Join-Path $GLOBAL_SKILL (Join-Path 'templates' 'project-meta-template.psd1')
+$LOCAL_SSOT      = Join-Path $SCRIPT_ROOT (Join-Path 'scripts' 'project-meta.psd1')
+$LOCAL_APPLY     = Join-Path $SCRIPT_ROOT (Join-Path 'scripts' 'apply-project-meta.ps1')
+$LOCAL_VERIFY    = Join-Path $SCRIPT_ROOT (Join-Path 'scripts' 'verify-project-meta.ps1')
+$DEV_DIR         = 'D:\Projects\project-meta-standardizer'
+
+$skillInstalled = (Test-Path -LiteralPath $GLOBAL_SKILL -PathType Container) -and
+                  (Test-Path -LiteralPath $GLOBAL_APPLY -PathType Leaf) -and
+                  (Test-Path -LiteralPath $GLOBAL_VERIFY -PathType Leaf) -and
+                  (Test-Path -LiteralPath $GLOBAL_TEMPLATE -PathType Leaf)
+
+if ($skillInstalled) {
+    Write-Host ('  [Skill OK] {0} is installed at' -f $SKILL_NAME) -ForegroundColor Green
+    Write-Host ('             {0}' -f $GLOBAL_SKILL) -ForegroundColor DarkGray
+    $ssotReady = (Test-Path -LiteralPath $LOCAL_SSOT -PathType Leaf) -and
+                 (Test-Path -LiteralPath $LOCAL_APPLY -PathType Leaf) -and
+                 (Test-Path -LiteralPath $LOCAL_VERIFY -PathType Leaf)
+    if ($ssotReady) {
+        Write-Host '  [SSOT OK]  3 SSOT files already present in this repo (scripts\project-meta.psd1 | apply-project-meta.ps1 | verify-project-meta.ps1)' -ForegroundColor Green
+        if ($InvokeMetaSkillWhatIf) {
+            Write-Host ''
+            Write-Host '  [Invoke]  Running apply-project-meta.ps1 -WhatIf (DryRun, NO writes)...' -ForegroundColor Cyan
+            try {
+                & $LOCAL_APPLY -WhatIf 2>&1 | ForEach-Object { Write-Host ('             {0}' -f $_) -ForegroundColor DarkGray }
+                if ($LASTEXITCODE -eq 0) {
+                    Write-Host '  [DryRun]  apply-project-meta.ps1 -WhatIf succeeded (exit 0). Next: run without -WhatIf for real injection.' -ForegroundColor Green
+                } else {
+                    Write-Host ('  [DryRun]  apply-project-meta.ps1 -WhatIf non-zero exit ({0}). Check SSOT/Targets.' -f $LASTEXITCODE) -ForegroundColor DarkYellow
+                }
+            } catch {
+                Write-Host ('  [DryRun]  Exception: {0}' -f $_.Exception.Message) -ForegroundColor DarkYellow
+            }
+        } else {
+            Write-Host ''
+            Write-Host '  [Suggest] To invoke meta-standardize on this repo:' -ForegroundColor Cyan
+            Write-Host '    1) Edit scripts\project-meta.psd1 top "SSOT EDIT BLOCK" (Section A~F): Author / SemanticVer / Date / Slug / GateCount' -ForegroundColor DarkCyan
+            Write-Host '    2) DryRun: powershell -NoProfile -File .\scripts\apply-project-meta.ps1 -WhatIf -Verbose' -ForegroundColor DarkCyan
+            Write-Host '    3) Inject: powershell -NoProfile -File .\scripts\apply-project-meta.ps1 -Confirm:$false' -ForegroundColor DarkCyan
+            Write-Host '    4) Verify: powershell -NoProfile -File .\scripts\verify-project-meta.ps1' -ForegroundColor DarkCyan
+            Write-Host '    Or auto-DryRun this entry: .\check_env.ps1 -InvokeMetaSkillWhatIf' -ForegroundColor DarkCyan
+        }
+    } else {
+        Write-Host '  [SSOT ??]  3 SSOT files NOT present in this repo (expected scripts\project-meta.psd1 + apply-project-meta.ps1 + verify-project-meta.ps1)' -ForegroundColor DarkYellow
+        Write-Host ''
+        Write-Host '  [Suggest] To ENABLE project-meta-standardizer for this repo, copy 3 files & fill SSOT:' -ForegroundColor Cyan
+        Write-Host ('    Step 1: Copy-Item "{0}" -> "{1}"' -f $GLOBAL_TEMPLATE, $LOCAL_SSOT) -ForegroundColor DarkCyan
+        Write-Host ('    Step 2: Copy-Item "{0}" -> "{1}"' -f $GLOBAL_APPLY,    $LOCAL_APPLY) -ForegroundColor DarkCyan
+        Write-Host ('    Step 3: Copy-Item "{0}" -> "{1}"' -f $GLOBAL_VERIFY,   $LOCAL_VERIFY) -ForegroundColor DarkCyan
+        Write-Host '    Step 4: Edit scripts\project-meta.psd1 top "SSOT EDIT BLOCK" (A~F): Author / SemanticVer / Date / repoSlug / gateCount' -ForegroundColor DarkCyan
+        Write-Host '    Step 5: Edit Section 7 -> Targets = @() list 9 InjectTypes per your project files' -ForegroundColor DarkCyan
+        Write-Host '    Step 6: DryRun: powershell -NoProfile -File .\scripts\apply-project-meta.ps1 -WhatIf -Verbose' -ForegroundColor DarkCyan
+        Write-Host '    Step 7: Inject: powershell -NoProfile -File .\scripts\apply-project-meta.ps1 -Confirm:$false' -ForegroundColor DarkCyan
+    }
+} else {
+    Write-Host ('  [Skill ??]  {0} NOT installed in TRAE global skills' -f $SKILL_NAME) -ForegroundColor DarkYellow
+    Write-Host ('             Expected path: {0}' -f $GLOBAL_SKILL) -ForegroundColor DarkGray
+    $devDirExists = Test-Path -LiteralPath $DEV_DIR -PathType Container
+    Write-Host ''
+    Write-Host '  [Suggest] To INSTALL project-meta-standardizer skill into TRAE:' -ForegroundColor Cyan
+    if ($devDirExists) {
+        Write-Host ('    (Source dev dir detected: {0})' -f $DEV_DIR) -ForegroundColor DarkGray
+        Write-Host ('    Step 1: New-Item -ItemType Directory -Force -Path "{0}" | Out-Null' -f $GLOBAL_SKILL) -ForegroundColor DarkCyan
+        Write-Host ('    Step 2: Copy-Item -Recurse -Force "{0}\*" -Destination "{0}"' -f $DEV_DIR, $GLOBAL_SKILL) -ForegroundColor DarkCyan
+    } else {
+        Write-Host ('    Step 1: Clone/Grab skill from D:\Projects\project-meta-standardizer (or GitHub Xiangson/agent-skill-dev-std)') -ForegroundColor DarkCyan
+        Write-Host ('    Step 2: Copy entire skill dir -> {0}' -f $GLOBAL_SKILL) -ForegroundColor DarkCyan
+    }
+    Write-Host '    Step 3: Verify: dir "%USERPROFILE%\.trae\skills\project-meta-standardizer\SKILL.md" should exist' -ForegroundColor DarkCyan
+    Write-Host '    Step 4: Then re-run: .\check_env.ps1  (skill will be detected -> show Copy 3 SSOT files suggestion)' -ForegroundColor DarkCyan
+}
+
+Write-Host ''
+
+# ---------- Group 5: skill-release-docs skill availability & suggestion ----------
+Write-Host '[Group 5] skill-release-docs skill detection & suggestion' -ForegroundColor Yellow
+
+$DOCS_SKILL_NAME  = 'skill-release-docs'
+$DOCS_ALIAS       = 'release-docs'
+$DOCS_GLOBAL      = Join-Path $env:USERPROFILE (Join-Path '.trae' (Join-Path 'skills' $DOCS_SKILL_NAME))
+$DOCS_SKILL_MD    = Join-Path $DOCS_GLOBAL 'SKILL.md'
+$DOCS_TEMPLATES   = Join-Path $DOCS_GLOBAL 'templates'
+$DOCS_SCRIPTS_DIR = Join-Path $DOCS_GLOBAL 'scripts'
+$DOCS_UPGRADE     = Join-Path $DOCS_SCRIPTS_DIR 'upgrade_global_skill.ps1'
+$DOCS_DEV_DIR     = 'D:\Projects\skill-release-docs'
+
+$DOCS_EXPECTED_DOCS = [ordered]@{
+    'README.md'                                        = Join-Path $DOCS_TEMPLATES 'README.md'
+    'CHANGELOG.md'                                     = Join-Path $DOCS_TEMPLATES 'CHANGELOG.template.md'
+    (Join-Path 'docs' 'usage.md')                      = Join-Path $DOCS_TEMPLATES 'docs-usage.template.md'
+    (Join-Path 'docs' 'architecture-and-flow.md')      = Join-Path $DOCS_TEMPLATES 'docs-architecture-and-flow.template.md'
+    (Join-Path 'docs' 'operations-runbook.md')         = Join-Path $DOCS_TEMPLATES 'docs-operations-runbook.template.md'
+    (Join-Path 'docs' 'release.md')                    = Join-Path $DOCS_TEMPLATES 'docs-release.template.md'
+    (Join-Path 'docs' 'publish-deploy-handbook.md')    = Join-Path $DOCS_TEMPLATES 'docs-publish-deploy-handbook.template.md'
+    (Join-Path 'docs' 'diagrams.md')                   = Join-Path $DOCS_TEMPLATES 'docs-diagrams.template.md'
+}
+$DOCS_EXPECTED_SCRIPTS = [ordered]@{
+    'check_env.ps1'                                  = Join-Path $DOCS_GLOBAL 'check_env.ps1'
+    (Join-Path 'scripts' 'build_release.ps1')        = Join-Path $DOCS_SCRIPTS_DIR 'build_release.ps1'
+    (Join-Path 'scripts' 'verify_release.ps1')       = Join-Path $DOCS_SCRIPTS_DIR 'verify_release.ps1'
+    (Join-Path 'scripts' 'self_check.ps1')           = Join-Path $DOCS_SCRIPTS_DIR 'self_check.ps1'
+    (Join-Path 'scripts' 'generate_skill_public.py') = Join-Path $DOCS_SCRIPTS_DIR 'generate_skill_public.py'
+    (Join-Path 'scripts' 'release-file-policy.psd1') = Join-Path $DOCS_SCRIPTS_DIR 'release-file-policy.psd1'
+}
+
+$docsSkillInstalled = (Test-Path -LiteralPath $DOCS_GLOBAL -PathType Container) -and
+                      (Test-Path -LiteralPath $DOCS_SKILL_MD -PathType Leaf) -and
+                      (Test-Path -LiteralPath $DOCS_TEMPLATES -PathType Container) -and
+                      (Test-Path -LiteralPath $DOCS_SCRIPTS_DIR -PathType Container)
+
+if (-not $docsSkillInstalled) {
+    Write-Host ('  [Skill ??] {0} (alias: {1}) NOT installed in TRAE global skills' -f $DOCS_SKILL_NAME, $DOCS_ALIAS) -ForegroundColor DarkYellow
+    Write-Host ('             Expected path: {0}' -f $DOCS_GLOBAL) -ForegroundColor DarkGray
+    $devDirExists = Test-Path -LiteralPath $DOCS_DEV_DIR -PathType Container
+    Write-Host ''
+    Write-Host '  [Suggest] To INSTALL skill-release-docs skill into TRAE:' -ForegroundColor Cyan
+    if ($devDirExists) {
+        Write-Host ('    (Source dev dir detected: {0})' -f $DOCS_DEV_DIR) -ForegroundColor DarkGray
+        Write-Host ('    Step 1: New-Item -ItemType Directory -Force -Path "{0}" | Out-Null' -f $DOCS_GLOBAL) -ForegroundColor DarkCyan
+        Write-Host ('    Step 2: Copy-Item -Recurse -Force "{0}\*" -Destination "{0}"' -f $DOCS_DEV_DIR, $DOCS_GLOBAL) -ForegroundColor DarkCyan
+    } else {
+        Write-Host '    Step 1: Clone/Grab skill-repo (or copy from peer machine Xiangson/agent-skill-dev-std upstream skill-release-docs)' -ForegroundColor DarkCyan
+        Write-Host ('    Step 2: Copy entire skill dir -> {0}' -f $DOCS_GLOBAL) -ForegroundColor DarkCyan
+    }
+    Write-Host ('    Step 3: Verify: dir "{0}\SKILL.md" should exist' -f $DOCS_GLOBAL) -ForegroundColor DarkCyan
+    Write-Host '    Step 4: Re-run: .\check_env.ps1  (skill detected -> show delivery-suite compliance suggestion)' -ForegroundColor DarkCyan
+} else {
+    Write-Host ('  [Skill OK] {0} (alias: {1}) is installed at' -f $DOCS_SKILL_NAME, $DOCS_ALIAS) -ForegroundColor Green
+    Write-Host ('             {0}' -f $DOCS_GLOBAL) -ForegroundColor DarkGray
+
+    $missingDocs    = [System.Collections.Generic.List[string]]::new()
+    $missingScripts = [System.Collections.Generic.List[string]]::new()
+    foreach ($k in $DOCS_EXPECTED_DOCS.Keys) {
+        if (-not (Test-Path -LiteralPath (Join-Path $SCRIPT_ROOT $k) -PathType Leaf)) { $missingDocs.Add($k) }
+    }
+    foreach ($k in $DOCS_EXPECTED_SCRIPTS.Keys) {
+        if (-not (Test-Path -LiteralPath (Join-Path $SCRIPT_ROOT $k) -PathType Leaf)) { $missingScripts.Add($k) }
+    }
+    $nDocs    = $DOCS_EXPECTED_DOCS.Count
+    $nScripts = $DOCS_EXPECTED_SCRIPTS.Count
+    $nMissDocs    = $missingDocs.Count
+    $nMissScripts = $missingScripts.Count
+    $fullyCompliant = ($nMissDocs -eq 0) -and ($nMissScripts -eq 0)
+
+    if ($fullyCompliant) {
+        Write-Host ('  [Delivery COMPLIANT] Strict 8 docs + 6 scripts = {0}/{0} docs present + {1}/{1} scripts present' -f $nDocs, $nScripts) -ForegroundColor Green
+        Write-Host ''
+        Write-Host '  [Suggest] Next available actions:' -ForegroundColor Cyan
+        Write-Host ('    A) Diff current docs vs global latest templates: compare your docs/* against "{0}\docs-*.template.md"' -f $DOCS_TEMPLATES) -ForegroundColor DarkCyan
+        Write-Host ('    B) Pull latest templates: copy "{0}\docs-release.template.md" etc. -> your ./docs/ (after backup current files)' -f $DOCS_TEMPLATES) -ForegroundColor DarkCyan
+        Write-Host ('    C) Upgrade global skill itself (if you own the skill): {0} -RunSelfCheck' -f $DOCS_UPGRADE) -ForegroundColor DarkCyan
+        if ($InvokeDocsSkillSync) {
+            Write-Host ''
+            Write-Host '  [Sync]  InvokeDocsSkillSync: Full compliance already. No-op template copy. Flag reserved for future partial-auto patching.' -ForegroundColor DarkGreen
+        }
+    } else {
+        Write-Host ('  [Delivery ??] Missing {0}/{1} docs + {2}/{3} scripts (Strict 8+6 delivery-suite)' -f $nMissDocs, $nDocs, $nMissScripts, $nScripts) -ForegroundColor DarkYellow
+        if ($nMissDocs -gt 0) {
+            Write-Host ('             Missing docs: {0}' -f ($missingDocs -join ', ')) -ForegroundColor DarkGray
+        }
+        if ($nMissScripts -gt 0) {
+            Write-Host ('             Missing scripts: {0}' -f ($missingScripts -join ', ')) -ForegroundColor DarkGray
+        }
+        Write-Host ''
+        Write-Host '  [Suggest] To ENABLE skill-release-docs Strict delivery-suite for this repo:' -ForegroundColor Cyan
+        $stepCounter = 1
+        foreach ($k in $DOCS_EXPECTED_DOCS.Keys) {
+            if (-not (Test-Path -LiteralPath (Join-Path $SCRIPT_ROOT $k) -PathType Leaf)) {
+                $tpl = $DOCS_EXPECTED_DOCS[$k]
+                Write-Host ('    Step {0}: Copy-Item "{1}" -> "{2}"   (then edit placeholders)' -f $stepCounter, $tpl, (Join-Path $SCRIPT_ROOT $k)) -ForegroundColor DarkCyan
+                $stepCounter++
+            }
+        }
+        foreach ($k in $DOCS_EXPECTED_SCRIPTS.Keys) {
+            if (-not (Test-Path -LiteralPath (Join-Path $SCRIPT_ROOT $k) -PathType Leaf)) {
+                $tpl = $DOCS_EXPECTED_SCRIPTS[$k]
+                Write-Host ('    Step {0}: Copy-Item "{1}" -> "{2}"' -f $stepCounter, $tpl, (Join-Path $SCRIPT_ROOT $k)) -ForegroundColor DarkCyan
+                $stepCounter++
+            }
+        }
+        Write-Host ('    Step {0}: Customize copied templates: fill {REPO_SLUG} / {VERSION} / {TAG} / {OWNER} / WorkBuddy deploy method' -f $stepCounter) -ForegroundColor DarkCyan
+        $stepCounter++
+        Write-Host ('    Step {0}: Verify full compliance: re-run .\check_env.ps1' -f $stepCounter) -ForegroundColor DarkCyan
+        if ($InvokeDocsSkillSync) {
+            Write-Host ''
+            Write-Host '  [Sync]  InvokeDocsSkillSync: Auto-copy missing templates...' -ForegroundColor Cyan
+            foreach ($k in $DOCS_EXPECTED_DOCS.Keys) {
+                $dst = Join-Path $SCRIPT_ROOT $k
+                if (-not (Test-Path -LiteralPath $dst -PathType Leaf)) {
+                    $tpl = $DOCS_EXPECTED_DOCS[$k]
+                    $parent = Split-Path -Parent $dst
+                    if (-not (Test-Path -LiteralPath $parent -PathType Container)) { New-Item -ItemType Directory -Force -Path $parent | Out-Null }
+                    Copy-Item -LiteralPath $tpl -Destination $dst -Force
+                    Write-Host ('          + copied doc:  {0}' -f $k) -ForegroundColor DarkGreen
+                }
+            }
+            foreach ($k in $DOCS_EXPECTED_SCRIPTS.Keys) {
+                $dst = Join-Path $SCRIPT_ROOT $k
+                if (-not (Test-Path -LiteralPath $dst -PathType Leaf)) {
+                    $tpl = $DOCS_EXPECTED_SCRIPTS[$k]
+                    $parent = Split-Path -Parent $dst
+                    if (-not (Test-Path -LiteralPath $parent -PathType Container)) { New-Item -ItemType Directory -Force -Path $parent | Out-Null }
+                    Copy-Item -LiteralPath $tpl -Destination $dst -Force
+                    Write-Host ('          + copied script:  {0}' -f $k) -ForegroundColor DarkGreen
+                }
+            }
+            Write-Host '  [Sync]  Done. Re-run .\check_env.ps1 -> expect Delivery COMPLIANT. Then edit placeholders in copied files.' -ForegroundColor Green
+        }
+    }
 }
 
 Write-Host ''

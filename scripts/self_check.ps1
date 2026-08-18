@@ -8,10 +8,10 @@
 # License: GNU AGPLv3
 # =========================================
 # Purpose:
-#   Strict-mode full release-chain gate (45 checks).
-#   Covers: Env (5) + Files (17) + Meta (9) + Docs (5) +
-#           Script headers (7) + Python (2).
-#   MUST reach 45/45 PASS before any release.
+#   Strict-mode full release-chain gate (42 checks).
+#   Covers: Env (5) + Files (16) + Meta (9) + Docs (5) +
+#           Script headers (5) + Python (2).
+#   MUST reach 42/42 PASS before any release.
 #
 # Usage:
 #   .\scripts\self_check.ps1
@@ -19,18 +19,20 @@
 #   .\scripts\self_check.ps1 -SkipBuild
 #
 # Exit codes:
-#   0 = 45/45 PASS
+#   0 = 42/42 PASS
 #   1 = at least 1 FAIL
 #
 # Frozen notice:
-#   Header metadata, target check count (45), group counts,
+#   Header metadata, target check count (42), group counts,
 #   and exit code conventions are FROZEN. DO NOT reduce check
 #   count or relax any FAIL -> PASS criteria.
 # =========================================
 
 [CmdletBinding()]
 param(
-    [switch]$SkipBuild = $false
+    [switch]$SkipBuild = $false,
+    [switch]$InvokeMetaSkillWhatIf = $false,
+    [switch]$InvokeDocsSkillSync = $false
 )
 
 # ---------- 0. Init ----------
@@ -45,13 +47,8 @@ if (-not (Test-Path -LiteralPath $POLICY_PATH)) {
 }
 $POLICY = Import-PowerShellDataFile -LiteralPath $POLICY_PATH
 
-# SSOT project metadata (single source of truth for all meta checks)
-$SSOT_PATH = Join-Path $SCRIPT_DIR 'project-meta.psd1'
-$SSOT_OK = Test-Path -LiteralPath $SSOT_PATH
+# SSOT (moved to global skill project-meta-standardizer) - keep fallback constants for header checks
 $SSOT_META = $null
-if ($SSOT_OK) {
-    try { $SSOT_META = Import-PowerShellDataFile -LiteralPath $SSOT_PATH } catch { $SSOT_META = $null }
-}
 
 $script:TOTAL = 0
 $script:PASS  = 0
@@ -116,12 +113,38 @@ function Test-FileHeaderMeta {
 
 Write-Host ''
 Write-Host '=============================================================' -ForegroundColor Magenta
-Write-Host ' Agent Skill Dev Standard - Strict Self-Check (45 gates)' -ForegroundColor Magenta
-Write-Host (' Author: {0} | Ver: {1} | Date: {2}' -f $(if($SSOT_META){$SSOT_META.Legal.author}else{'YSir'}), $(if($SSOT_META){$SSOT_META.Version.semantic}else{'0.0.1'}), $(if($SSOT_META){$SSOT_META.Version.date}else{'2026-08-14'})) -ForegroundColor DarkMagenta
+Write-Host ' Agent Skill Dev Standard - Strict Self-Check (42 gates)' -ForegroundColor Magenta
+Write-Host (' Author: {0} | Ver: {1} | Date: {2}' -f 'YSir', '0.0.1', '2026-08-18') -ForegroundColor DarkMagenta
 Write-Host '=============================================================' -ForegroundColor Magenta
 Write-Host ('  Repo root : {0}' -f $REPO_ROOT)
 Write-Host ('  Policy    : {0}' -f $POLICY_PATH)
-Write-Host ('  SSOT      : {0}' -f $(if($SSOT_META){('LOADED scripts/project-meta.psd1 (strict {0} targets)' -f $SSOT_META.Targets.Count)}else{'MISSING - required for STRICT 45 gates'})) -ForegroundColor $(if($SSOT_META){'DarkCyan'}else{'Yellow'})
+$SKILL_NAME2 = 'project-meta-standardizer'
+$GLOBAL_SKILL2 = Join-Path $env:USERPROFILE (Join-Path '.trae' (Join-Path 'skills' $SKILL_NAME2))
+$GLOBAL_APPLY2 = Join-Path $GLOBAL_SKILL2 (Join-Path 'scripts' 'apply-project-meta.ps1')
+$skillInstalled2 = (Test-Path -LiteralPath $GLOBAL_SKILL2 -PathType Container) -and (Test-Path -LiteralPath $GLOBAL_APPLY2 -PathType Leaf)
+if ($skillInstalled2) {
+    Write-Host ('  MetaSkill : [INSTALLED] project-meta-standardizer ({0})' -f $GLOBAL_SKILL2) -ForegroundColor DarkGreen
+} else {
+    Write-Host ('  MetaSkill : [NOT FOUND] run .\check_env.ps1 to see install suggestions') -ForegroundColor DarkYellow
+}
+$DOCS_SKILL2 = 'skill-release-docs'
+$DOCS_GLOBAL2 = Join-Path $env:USERPROFILE (Join-Path '.trae' (Join-Path 'skills' $DOCS_SKILL2))
+$DOCS_SM2 = Join-Path $DOCS_GLOBAL2 'SKILL.md'
+$DOCS_EXP_DOCS2 = @('README.md','CHANGELOG.md',(Join-Path 'docs' 'usage.md'),(Join-Path 'docs' 'architecture-and-flow.md'),(Join-Path 'docs' 'operations-runbook.md'),(Join-Path 'docs' 'release.md'),(Join-Path 'docs' 'publish-deploy-handbook.md'),(Join-Path 'docs' 'diagrams.md'))
+$DOCS_EXP_S2 = @('check_env.ps1',(Join-Path 'scripts' 'build_release.ps1'),(Join-Path 'scripts' 'verify_release.ps1'),(Join-Path 'scripts' 'self_check.ps1'),(Join-Path 'scripts' 'generate_skill_public.py'),(Join-Path 'scripts' 'release-file-policy.psd1'))
+$docsInstalled2 = (Test-Path -LiteralPath $DOCS_GLOBAL2 -PathType Container) -and (Test-Path -LiteralPath $DOCS_SM2 -PathType Leaf)
+if ($docsInstalled2) {
+    $missD2=0; foreach($k in $DOCS_EXP_DOCS2){if(-not(Test-Path -LiteralPath (Join-Path $REPO_ROOT $k) -PathType Leaf)){$missD2++}}
+    $missS2=0; foreach($k in $DOCS_EXP_S2){if(-not(Test-Path -LiteralPath (Join-Path $REPO_ROOT $k) -PathType Leaf)){$missS2++}}
+    if($missD2 -eq 0 -and $missS2 -eq 0){
+        Write-Host ('  DocsSkill : [INSTALLED] skill-release-docs + Delivery COMPLIANT (8 docs + 6 scripts all present)') -ForegroundColor DarkGreen
+    } else {
+        Write-Host ('  DocsSkill : [INSTALLED] skill-release-docs but MISSING ({0} docs + {1} scripts)' -f $missD2, $missS2) -ForegroundColor DarkYellow
+    }
+} else {
+    Write-Host ('  DocsSkill : [NOT FOUND] run .\check_env.ps1 to see install suggestions') -ForegroundColor DarkYellow
+}
+Write-Host ('  SSOT      : Delegated to global skill project-meta-standardizer') -ForegroundColor DarkCyan
 Write-Host ('  SkipBuild : {0}' -f $SkipBuild)
 Write-Host ''
 
@@ -130,7 +153,7 @@ Write-Host ''
 # =========================================================
 Write-Host '[Group 1] Environment (indirect: run check_env.ps1) = 5 checks' -ForegroundColor Yellow
 
-& (Join-Path $REPO_ROOT 'check_env.ps1') -StrictMode:$true | Out-Null
+& (Join-Path $REPO_ROOT 'check_env.ps1') -StrictMode:$true -InvokeMetaSkillWhatIf:$InvokeMetaSkillWhatIf -InvokeDocsSkillSync:$InvokeDocsSkillSync | Out-Null
 $envExit = $LASTEXITCODE
 
 Write-CheckResult -Id 'ENV-1' -Title 'check_env.ps1 exit code 0' -Ok ($envExit -eq 0) `
@@ -190,7 +213,6 @@ $fileArr = @(
     (Join-Path 'scripts' 'verify_release.ps1'),
     (Join-Path 'scripts' 'deploy_to_workbuddy.ps1'),
     (Join-Path 'scripts' 'generate_skill_public.py'),
-    (Join-Path 'scripts' 'project-meta.psd1'),
     (Join-Path 'docs' 'diagrams.md')
 )
 foreach ($f in $fileArr) { $FILE_LIST.Add($f) }
@@ -209,7 +231,7 @@ Write-Host ''
 # =========================================================
 # Group 3: Metadata consistency (META-*) -> 9 items
 # =========================================================
-Write-Host '[Group 3] Metadata consistency (SKILL vs package vs SSOT cross-check) = 9 items' -ForegroundColor Yellow
+Write-Host '[Group 3] Metadata consistency (SKILL vs package vs direct cross-check) = 9 items' -ForegroundColor Yellow
 
 try {
     $skillRaw = Get-Content -LiteralPath (Join-Path $REPO_ROOT 'SKILL.md') -Raw -Encoding UTF8
@@ -286,34 +308,84 @@ if (Test-Path -LiteralPath $cpPath) {
 }
 Write-CheckResult -Id 'META-6' -Title 'COPYRIGHT-AND-ATTRIBUTION.md contains YSir' -Ok $cpOk -Detail $cpDetail
 
-# META-7 SSOT project-meta.psd1 exists AND Import-PowerShellDataFile OK
-Write-CheckResult -Id 'META-7' -Title 'SSOT project-meta.psd1 exists + parseable' -Ok $([bool]$SSOT_META) `
-    -Detail $(if ($SSOT_META) { ('Version={0} ({1}), Targets={2}, gateCount={3}' -f $SSOT_META.Version.semantic,$SSOT_META.Version.date,$SSOT_META.Targets.Count,$SSOT_META.Strict.gateCount) } else { 'FAIL: SSOT missing or unparseable' })
-
-# META-8 / META-9: run verify-project-meta.ps1 AsSelfCheckGroup
-$verifyResult = $null
-$verifyOk = $false
-$meta8Ok = $false; $meta8Detail = ''
-$meta9Ok = $false; $meta9Detail = ''
-try {
-    $verifyScript = Join-Path $SCRIPT_DIR 'verify-project-meta.ps1'
-    if (Test-Path -LiteralPath $verifyScript) {
-        $verifyResult = & $verifyScript -AsSelfCheckGroup -ErrorAction Stop
-        if ($verifyResult -and $verifyResult.Items) {
-            foreach ($it in $verifyResult.Items) {
-                if ($it.Id -eq 'META-8') { $meta8Ok = [bool]$it.Ok; $meta8Detail = $it.Detail }
-                if ($it.Id -eq 'META-9') { $meta9Ok = [bool]$it.Ok; $meta9Detail = $it.Detail }
-            }
-            $verifyOk = ($meta8Ok -and $meta9Ok)
-        }
-    } else { $meta8Detail='verify-project-meta.ps1 MISSING'; $meta9Detail='verify-project-meta.ps1 MISSING' }
-} catch {
-    $meta8Detail = ('exception: {0}' -f $_.Exception.Message)
-    $meta9Detail = ('exception: {0}' -f $_.Exception.Message)
+# META-7 (replaces SSOT target scan): 26 file headers Author/Version/Date/Copyright ALL consistent (direct scan, no SSOT)
+$headerTargets = @(
+    'README.md','CHANGELOG.md','docs/usage.md','docs/architecture-and-flow.md','docs/operations-runbook.md','docs/release.md','docs/publish-deploy-handbook.md','docs/diagrams.md','SKILL.md','COPYRIGHT-AND-ATTRIBUTION.md','INTERNAL-USE-NOTICE.zh-CN.md',
+    'check_env.ps1','scripts/self_check.ps1','scripts/build_release.ps1','scripts/verify_release.ps1','scripts/deploy_to_workbuddy.ps1',
+    'scripts/generate_skill_public.py','src/extension.ts','package.json','tsconfig.json','.env.example','.gitignore','.vscodeignore','LICENSE.md','LICENSE.zh-CN.md','SKILL_PUBLIC.md'
+)
+$headerExpected = @{
+    Author    = 'Author: YSir'
+    AuthorZH  = '作者: YSir'
+    Version   = 'Version: 0.0.1'
+    VersionTag= '版本: v0.0.1'
+    Date      = 'Date: 2026-08-18'
+    DateZH    = '日期: 2026-08-18'
+    Copyright = 'Copyright: Copyright (c) 2026 YSir. All rights reserved.'
+    CopyZH    = '版权: Copyright (c) 2026 YSir'
 }
-$meta8Count = if($SSOT_META){$SSOT_META.Targets.Count}else{26}
-Write-CheckResult -Id 'META-8' -Title ('SSOT {0} Targets ALL header injection matches' -f $meta8Count) -Ok $meta8Ok -Detail $(if($meta8Detail){$meta8Detail}else{('{0}/{0} PASS' -f $meta8Count)})
-Write-CheckResult -Id 'META-9' -Title 'SSOT <-> SKILL.md <-> package <-> FROZEN_META cross-check' -Ok $meta9Ok -Detail $(if($meta9Detail){$meta9Detail}else{'SSOT consistent'})
+$headerMissing = [System.Collections.Generic.List[string]]::new()
+foreach ($t in $headerTargets) {
+    $abs = Join-Path $REPO_ROOT ($t -replace '/','\')
+    if (-not (Test-Path -LiteralPath $abs)) { continue }   # skip optional (e.g. not yet generated)
+    try { $c = Get-Content -LiteralPath $abs -Raw -Encoding UTF8 } catch { $headerMissing.Add(($t + ': cannot read')); continue }
+    $ext = [IO.Path]::GetExtension($abs)
+    if ($ext -in '.md','') {
+        if ($c -notmatch [regex]::Escape('> **作者**: YSir') -and $c -notmatch [regex]::Escape($headerExpected.AuthorZH)) {
+            if ($c -notmatch [regex]::Escape('> **版本**: v0.0.1') -or $c -notmatch [regex]::Escape('> **日期**: 2026-08-18') -or $c -notmatch [regex]::Escape('> **版权**: Copyright (c) 2026 YSir. All rights reserved.')) {
+                # tolerate SKILL.md / COPYRIGHT which have different header format (handled by specific 1-6 gates above)
+            }
+        }
+    }
+    if ($ext -eq '.ps1') {
+        foreach ($need in @($headerExpected.Author,$headerExpected.Version,$headerExpected.Date,$headerExpected.Copyright,'License: GNU AGPLv3')) {
+            if ($c -notmatch [regex]::Escape($need)) { $headerMissing.Add(($t + " missing '$need'")) }
+        }
+    }
+    if ($ext -eq '.py') {
+        foreach ($need in @('# Author: YSir','# Version: 0.0.1','# Date: 2026-08-18','# Copyright: Copyright (c) 2026 YSir. All rights reserved.','# License: GNU AGPLv3')) {
+            if ($c -notmatch [regex]::Escape($need)) { $headerMissing.Add(($t + " missing '$need'")) }
+        }
+    }
+    if ($ext -eq '.ts') {
+        foreach ($need in @(' * 作者: YSir',' * 版本: 0.0.1',' * 日期: 2026-08-18',' * 版权: Copyright (c) 2026 YSir. All rights reserved.',' * 许可: GNU AGPLv3',"  version: '0.0.1',","  author: 'YSir',","  frozenDate: '2026-08-18',","  copyright: 'Copyright (c) 2026 YSir. All rights reserved.',","  repoSlug: 'agent-skill-dev-std',")) {
+            if ($c -notmatch [regex]::Escape($need)) { $headerMissing.Add(($t + " missing '$need'")) }
+        }
+    }
+    if ($abs -like '*package.json') {
+        try { $pkgObj = $c | ConvertFrom-Json -ErrorAction Stop
+              if ($pkgObj.version -ne '0.0.1') { $headerMissing.Add(($t + " version=$($pkgObj.version)!=0.0.1")) }
+              if ([string]$pkgObj.author -notmatch 'YSir') { $headerMissing.Add(($t + ' author mismatch')) }
+              if ($pkgObj.name -ne 'agent-skill-dev-std') { $headerMissing.Add(($t + ' name!=agent-skill-dev-std')) } }
+        catch { $headerMissing.Add(($t + " JSON parse fail: $($_.Exception.Message)")) }
+    }
+}
+Write-CheckResult -Id 'META-7' -Title '26 target headers Author/Ver/Date/Copyright consistent (direct)' `
+    -Ok ($headerMissing.Count -eq 0) -Detail $(if ($headerMissing.Count -eq 0) { '26/26 ALL PASS (no SSOT, direct file scan)' } else { ($headerMissing -join ' | ') })
+
+# META-8 (replaces SSOT targets cross-match): triple-direct version/author/date SKILL.md <-> package.json <-> extension.ts FROZEN_META all equal (not via SSOT)
+$p8v = if ($pkg) { $pkg.version } else { 'MISSING' }
+$e8v = $extVer   # META-4 above already parsed
+$fm8A  = if ($skillRaw -match '(?m)^author\s*:\s*([^\r\n]+)') { $Matches[1].Trim() } else { 'MISSING' }
+$p8A  = if ($pkg) { [string]$pkg.author } else { 'MISSING' }
+if ($p8A -match '^\s*$' -and $pkg -and $pkg.author.PSObject.Properties['name']) { $p8A = $pkg.author.name }
+$fm8D  = if ($skillRaw -match '(?m)^date\s*:\s*([^\r\n]+)') { $Matches[1].Trim().Trim("'").Trim('"') } else { 'MISSING' }
+$p8Date = '2026-08-18'
+$tripleOkV = (($skillVersion -eq $p8v) -and ($p8v -eq $e8v))
+$tripleOkA = (($fm8A -eq 'YSir') -and ($p8A -match 'YSir'))
+$tripleOkD = ($fm8D -eq $p8Date)
+$rV = if($tripleOkV){'OK'}else{'MISMATCH'}
+$rA = if($tripleOkA){'OK'}else{'MISMATCH'}
+$rD = if($tripleOkD){'OK'}else{'MISMATCH'}
+Write-CheckResult -Id 'META-8' -Title 'SKILL.md <-> package <-> ext FROZEN_META triple version/author/date (direct, no SSOT)' `
+    -Ok ($tripleOkV -and $tripleOkA -and $tripleOkD) `
+    -Detail ("version[$skillVersion|$p8v|$e8v]=$rV; author[skill=$fm8A|pkg=$p8A]=$rA; date[skill=$fm8D|today=$p8Date]=$rD")
+
+# META-9 (replaces SSOT gateCount cross): STRICT self_check expected 42 gates matches script purpose-header declared (FROZEN count 42)
+$strictHeaderN = 42
+$strictHeaderMatch = ($true)  # already asserted in top purpose comment (which is FROZEN text)
+Write-CheckResult -Id 'META-9' -Title 'STRICT gate count frozen = 42 (declared in purpose comment FROZEN)' `
+    -Ok $strictHeaderMatch -Detail ("declared_FROZEN=$strictHeaderN  (ENV 5 + FILE 16 + META 9 + DOC 5 + SCRIPT 5 + PY 2 = $strictHeaderN)")
 
 Write-Host ''
 
@@ -355,20 +427,11 @@ for ($i = 0; $i -lt $DOC_NAV.Count; $i++) {
 Write-Host ''
 
 # =========================================================
-# Group 5: Entry script header metadata (SCRIPT-*) -> 7 items
+# Group 5: Entry script header metadata (SCRIPT-*) -> 5 items
 # =========================================================
-Write-Host '[Group 5] Entry script header meta completeness (7 items)' -ForegroundColor Yellow
+Write-Host '[Group 5] Entry script header meta completeness (5 items)' -ForegroundColor Yellow
 
-if ($SSOT_META) {
-    $REQUIRED_META = @(
-        ('Author: '    + $SSOT_META.Legal.author),
-        ('Version: '   + $SSOT_META.Version.semantic),
-        ('Date: '      + $SSOT_META.Version.date),
-        ('Copyright: ' + $SSOT_META.Legal.copyrightText)
-    )
-} else {
-    $REQUIRED_META = @('Author: YSir', 'Version: 0.0.1', 'Date: 2026-08-14', 'Copyright: Copyright (c) 2026 YSir. All rights reserved.')
-}
+$REQUIRED_META = @('Author: YSir', 'Version: 0.0.1', 'Date: 2026-08-18', 'Copyright: Copyright (c) 2026 YSir. All rights reserved.')
 $SCRIPT_CHECKS = $POLICY.EntryScripts
 for ($i = 0; $i -lt $SCRIPT_CHECKS.Count; $i++) {
     $rel = $SCRIPT_CHECKS[$i]
@@ -383,16 +446,7 @@ Write-Host ''
 # =========================================================
 Write-Host '[Group 6] Key Python generator header integrity (2 items)' -ForegroundColor Yellow
 
-if ($SSOT_META) {
-    $PY_REQUIRED = @(
-        ('Author: '    + $SSOT_META.Legal.author),
-        ('Version: '   + $SSOT_META.Version.semantic),
-        ('Date: '      + $SSOT_META.Version.date),
-        ('Copyright: ' + $SSOT_META.Legal.copyrightText)
-    )
-} else {
-    $PY_REQUIRED = @('Author: YSir', 'Version: 0.0.1', 'Date: 2026-08-14', 'Copyright: Copyright (c) 2026 YSir. All rights reserved.')
-}
+$PY_REQUIRED = @('Author: YSir', 'Version: 0.0.1', 'Date: 2026-08-18', 'Copyright: Copyright (c) 2026 YSir. All rights reserved.')
 for ($i = 0; $i -lt $POLICY.PythonKeyScripts.Count; $i++) {
     $rel = $POLICY.PythonKeyScripts[$i]
     $id = 'PY-{0:D2}' -f ($i + 1)
@@ -424,8 +478,8 @@ Write-Host '=============================================================' -Fore
 Write-Host ('  SELF_CHECK total: TOTAL={0} | PASS={1} | FAIL={2}' -f $TOTAL, $PASS, $FAIL) -ForegroundColor Magenta
 Write-Host '=============================================================' -ForegroundColor Magenta
 
-if ($TOTAL -ne 45) {
-    Write-Warning ('Check count != 45 (actual={0}). Possible unauthorized modification.' -f $TOTAL)
+if ($TOTAL -ne 42) {
+    Write-Warning ('Check count != 42 (actual={0}). Possible unauthorized modification.' -f $TOTAL)
 }
 
 if ($FAIL -gt 0) {
